@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#111111">
+    <meta name="description" content="Teleprompter com vários roteiros salvos localmente, leitura automática e gravação de áudio ou vídeo.">
+    <title>Teleprompter</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <header class="top">
+        <div class="brand">
+            <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="13" rx="2" />
+                    <path d="M8 9h8M8 12h5M9 21l3-4 3 4" />
+                </svg></div>Teleprompter
+        </div>
+        <div class="saved" id="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <path d="M5 12l4 4L19 6" />
+                <circle cx="12" cy="12" r="10" />
+            </svg><span>Salvo neste dispositivo</span></div>
+    </header>
+    <main>
+        <div class="mobile-view-switch" role="group" aria-label="Painel de trabalho">
+            <button type="button" id="view-editor" aria-pressed="true" aria-controls="editor-panel">Roteiro</button>
+            <button type="button" id="view-reader" aria-pressed="false" aria-controls="stage">Leitura</button>
+        </div>
+        <div class="workspace" id="workspace" data-view="editor">
+            <section class="editor" id="editor-panel" aria-label="Editor de roteiro">
+                <div class="scripts-menu" aria-label="Gerenciar roteiros">
+                    <select id="script-list" aria-label="Selecionar roteiro" title="Selecionar roteiro"></select>
+                    <details class="new-script-menu" id="new-script-menu">
+                        <summary class="new-script" id="new-script" aria-label="Novo roteiro" title="Novo roteiro">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            <span>Novo roteiro</span>
+                        </summary>
+                        <div class="scripts-options-popup">
+                            <button type="button" id="new-blank-script">Roteiro em branco</button>
+                            <button type="button" id="import-txt">Importar TXT</button>
+                            <button type="button" id="import-epub">Importar EPUB</button>
+                        </div>
+                        <input type="file" id="txt-file" accept=".txt,text/plain" hidden>
+                        <input type="file" id="epub-file" accept=".epub,application/epub+zip" hidden>
+                    </details>
+                    <details class="scripts-options" id="script-options">
+                        <summary aria-label="Opções do roteiro" title="Opções do roteiro">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="5" cy="12" r="1.6" />
+                                <circle cx="12" cy="12" r="1.6" />
+                                <circle cx="19" cy="12" r="1.6" />
+                            </svg>
+                        </summary>
+                        <div class="scripts-options-popup">
+                            <button type="button" id="rename-script">Renomear</button>
+                            <button type="button" id="clear">Limpar texto</button>
+                            <button type="button" id="delete-script">Excluir roteiro</button>
+                        </div>
+                    </details>
+                </div>
+                <textarea id="editor" aria-label="Texto do roteiro" spellcheck="true"
+                    placeholder="Cole seu roteiro aqui…"></textarea>
+                <div class="editor-foot"><span id="words">0 palavras</span><span id="chars">0 caracteres</span></div>
+            </section>
+            <section class="stage" id="stage" aria-label="Tela de leitura">
+                <div class="stage-head">
+                    <div class="stage-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.7" stroke-linecap="round">
+                            <rect x="3" y="4" width="18" height="15" rx="2" />
+                            <path d="M8 9h8M8 13h8" />
+                        </svg><span id="stage-title-label">Leitura</span></div>
+                    <div class="stage-actions"><button class="dark-btn" id="mirror" aria-pressed="false"
+                            aria-label="Modo espelhado" title="Modo espelhado"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+                                <path d="M12 3v18M9 5L3 19h6V5zm6 0l6 14h-6V5z" />
+                            </svg><span>Espelhar</span></button><button class="dark-btn" id="full" aria-pressed="false"
+                            aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                            </svg><span>Tela cheia</span></button></div>
+                </div>
+                <div class="reader-wrap">
+                    <div class="reader" id="reader" tabindex="0"
+                        aria-label="Prévia do roteiro; role para mudar de posição">
+                        <div class="reader-pad"></div>
+                        <div class="script" id="script"></div>
+                        <div class="reader-tail"></div>
+                    </div>
+                    <div class="guide" aria-hidden="true"></div>
+                    <div class="fade-top"></div>
+                    <div class="fade-bottom"></div>
+                    <video id="camera-preview" class="camera-preview" autoplay muted playsinline hidden
+                        aria-label="Prévia ao vivo da câmera"></video>
+                </div>
+                <div class="stage-foot">
+                    <div class="progress-row">
+                        <div class="progress" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0"
+                            aria-valuemax="100" aria-valuenow="0" id="progress">
+                            <div id="bar"></div>
+                        </div><span id="percent">0%</span>
+                    </div>
+                    <div class="playback"><button class="main-btn" id="play"><svg viewBox="0 0 24 24"
+                                fill="currentColor">
+                                <path d="M8 5v14l11-7z" />
+                            </svg><span>Iniciar</span></button><button class="dark-btn" id="reset" aria-label="Reiniciar leitura" title="Reiniciar leitura"><svg
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6" />
+                            </svg><span class="reset-label">Reiniciar</span></button><span class="state" id="state" role="status">Pronto</span></div>
+                    <div class="recording-panel" aria-label="Gravação de áudio ou vídeo">
+                        <div class="record-mode" role="group" aria-label="Modo de gravação">
+                            <button type="button" class="dark-btn" id="record-mode-audio" aria-pressed="true">Áudio</button>
+                            <button type="button" class="dark-btn" id="record-mode-video" aria-pressed="false">Vídeo</button>
+                        </div>
+                        <div class="recording-row"><button type="button" class="record-btn" id="record"
+                                aria-pressed="false"><span class="record-icon" aria-hidden="true"></span><span
+                                    id="record-label">Gravar áudio</span><span id="record-short-label" aria-hidden="true">Gravar</span></button><span class="record-status"
+                                id="record-status" role="status" data-compact-hidden="true">Microfone desligado</span><time class="rec-time"
+                                id="record-time" aria-label="Duração da gravação">00:00</time></div>
+                        <details class="record-result-menu" id="record-result" hidden>
+                            <summary class="dark-btn" title="Gravação concluída">Gravação</summary>
+                            <div class="recording-result"><audio id="audio-preview" controls
+                                preload="metadata" aria-label="Ouvir gravação" hidden></audio>
+                            <video id="video-preview" controls playsinline preload="metadata"
+                                aria-label="Assistir gravação" hidden></video><a class="dark-btn"
+                                id="record-download" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" />
+                                </svg><span id="record-download-label">Baixar áudio</span></a><button type="button" class="dark-btn" id="record-share"
+                                hidden>Compartilhar</button>
+                                <p class="record-note" id="record-note" hidden>Baixe a gravação antes de sair ou recarregar a página.</p>
+                            </div>
+                        </details>
+                        <div class="record-compat" id="record-compat"><label id="record-wav-label" title="Modo compatível (WAV)"><input id="record-wav" type="checkbox" aria-label="Modo compatível (WAV)">
+                                <span class="wav-title">Modo compatível (WAV)</span><span class="wav-short" aria-hidden="true">WAV</span></label><a id="record-open" class="record-help" href="./"
+                                target="_blank" rel="noopener" hidden>Abrir no navegador</a><label class="record-help"
+                                id="record-import-label" hidden><span id="record-import-text">Selecionar áudio</span><input type="file" id="record-import"
+                                    accept="audio/*" capture="user" hidden></label></div>
+                    </div>
+                    <details class="full-settings" id="full-settings-menu">
+                        <summary class="dark-btn" title="Ajustes de leitura" aria-label="Ajustes de leitura">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                                <path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4"/>
+                            </svg>
+                            <span>Ajustes</span>
+                        </summary>
+                        <div class="full-settings-panel">
+                            <label for="full-speed"><span>Velocidade</span><output id="full-speed-value">35 px/s</output></label>
+                            <input type="range" min="10" max="150" value="35" id="full-speed" aria-label="Velocidade da leitura">
+                            <label for="full-size"><span>Tamanho da fonte</span><output id="full-size-value">42 px</output></label>
+                            <input type="range" min="20" max="90" value="42" id="full-size" aria-label="Tamanho da fonte">
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script src="./importadores.js"></script>
+    <script src="./app.js"></script>
+</body>
+
+</html>
